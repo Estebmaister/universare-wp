@@ -137,7 +137,28 @@ function universare_child_brujula_body_class( array $classes ): array {
 add_filter( 'body_class', 'universare_child_brujula_body_class' );
 
 /**
- * Default CTA for Brújula landing — filter to Calendly, WhatsApp, etc.
+ * WhatsApp number for booking sessions (Naty), international format without "+".
+ */
+function universare_brujula_booking_whatsapp_number(): string {
+	return (string) apply_filters( 'universare_brujula_booking_whatsapp_number', '573165137110' );
+}
+
+/**
+ * Direct WhatsApp link used by every "Agendar sesión" button.
+ */
+function universare_brujula_booking_whatsapp_url(): string {
+	$text = (string) apply_filters(
+		'universare_brujula_booking_whatsapp_text',
+		'Hola Naty, quiero agendar mi sesión Brújula'
+	);
+
+	return 'https://wa.me/' . universare_brujula_booking_whatsapp_number() . '?text=' . rawurlencode( $text );
+}
+
+/**
+ * Default CTA for Brújula landing: opens WhatsApp chat with Naty.
+ *
+ * Override with the `universare_brujula_cta_url` filter (Calendly, etc.).
  *
  * @param string $url CTA URL.
  */
@@ -146,15 +167,7 @@ function universare_brujula_default_cta_url( string $url ): string {
 		return $url;
 	}
 
-	if ( universare_brujula_is_elementor_landing() ) {
-		return home_url( '/landing-brujula/#agendar' );
-	}
-
-	if ( is_page_template( 'page-templates/landing-brujula.php' ) || is_page( 'landing' ) ) {
-		return home_url( '/landing/#agendar' );
-	}
-
-	return $url;
+	return universare_brujula_booking_whatsapp_url();
 }
 add_filter( 'universare_brujula_cta_url', 'universare_brujula_default_cta_url' );
 
